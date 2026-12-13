@@ -14,15 +14,115 @@
 
 ---
 
-## 📌 Executive Overview
+## What this answers
+
+- Which categories and SKUs drive sales across 51,302 units shipped and $1,265,339.00 in gross revenue.
+- How reliably orders ship: a 95.54% on-time rate, transit days by carrier and $64,942.69 in freight spend.
+- Where order value concentrates across corporate customers, employees and suppliers, and which products need reordering.
+
+## Data
+
+> **Data:** the dataset in this repository is a training dataset, not real SYSCO data. The figures in this README and in the report are illustrative and do not represent actual SYSCO financial or operational performance. This project is not affiliated with, endorsed by, or sponsored by SYSCO.
+
+### 🏗️ Data Architecture & Star Schema
+
+The enterprise semantic model is engineered as an optimized **Star Schema**:
+
+- **Fact Table:**
+  - `fact_sales` — Grain: individual order line items. Contains `Order Key`, `Product Key`, `Unit Price`, `Quantity`, `Discount`, and calculated monetary column `CC Total Sales`.
+- **Dimension Tables:**
+  - `dim_order` — Order master table containing `Order Key`, `Customer Key`, `Employee Key`, `Order Date`, `Required Date`, `Ship Date`, `Freight`, `Ship Via`, and calculated `CC Ship Days`.
+  - `dim_product` — SKU catalog containing `Product Key`, `Product Name`, `Category Key`, `Supplier Key`, `Unit Price`, `Units In Stock`, and reorder thresholds.
+  - `dim_category` — Category hierarchy storing `Category Key`, `Category Name`, and descriptions.
+  - `dim_customer` — Commercial accounts with `Customer Key`, `Company Name`, address, city, region, postal code, and country.
+  - `dim_employee` — Regional commercial sales representatives with `Employee Key`, `Full Name`, title, and territory.
+  - `dim_supplier` — Global vendor network with `Supplier Key`, `Company Name`, contact, and country of origin.
+  - `dim_date` — Calendar dimension supporting continuous time intelligence (`Year`, `Quarter`, `Month`, `Day`).
+  - `DAX` — Dedicated calculation group table holding all centralized DAX measures.
+
+#### 📐 Star Schema Architecture Diagram
+```
+                      +-------------------+
+                      |     dim_date      |
+                      +-------------------+
+                               | 1
+                               | 
+                               | *
++------------------+ 1       * +-------------------+ *       1 +------------------+
+|   dim_customer   |-----------|    fact_sales     |-----------|   dim_product    |
++------------------+           +-------------------+           +------------------+
+                               | *               | *                    | *
+                               |                 |                      | 1
+                               | 1               | 1           +------------------+
+                      +-------------------+      |             |   dim_category   |
+                      |     dim_order     |      |             +------------------+
+                      +-------------------+      |                      | *
+                               | *               |                      | 1
+                               | 1               |             +------------------+
+                      +-------------------+      +-------------|   dim_supplier   |
+                      |   dim_employee    |                    +------------------+
+                      +-------------------+
+```
+
+## Getting Started
+
+1. Open `Sysco.pbix` in Power BI Desktop. The report was built with a recent Power BI Desktop version.
+2. The source workbooks are the `.xlsx` files in `Data/`. If Power BI asks for the source location, point it at that folder and refresh the model.
+3. `Dashboard Previews/` holds a screenshot of every report page, so the report can be followed without opening the file.
+
+What is in the repository: the `.pbix` report, the `Data/` workbooks (one table per file), the `Dashboard Previews/` screenshots, the `Assets/` images used in the report, and `sql/` with the SQL practice questions.
+
+### 🛠️ Tools & Technologies
+
+- 📊 **Power BI Desktop:** Executive KPI cards, gauge benchmarks, geographic maps, and cross-report drill-throughs.
+- 📐 **DAX (Data Analysis Expressions):** Time Intelligence (`SAMEPERIODLASTYEAR`, `TOTALYTD`), distinct counts, and ratio metrics.
+- 🗄️ **Power BI Project (PBIP) & TMDL:** Modern source-control versioning for Tabular Model Definitions.
+- ⚡ **Power Query (M):** Multi-source Excel ETL pipelines, key harmonization, and shipping date derivations.
+- 🏗️ **Dimensional Data Modeling:** 1-to-many single-direction star schema architecture.
+
+## Dashboard Preview
+
+### 🖼️ Dashboard Visual Tour & Storytelling
+
+#### 1. Landing & Navigation Hub
+Executive portal enabling rapid navigation across operational domains with integrated status highlights.
+<p align="center">
+  <img src="./Dashboard%20Previews/Landing%20Page.png" alt="SYSCO Sales & Operations — Landing Hub" width="95%">
+</p>
+
+#### 2. Sales & Orders Performance Page
+Executive dashboard featuring the **YoY % card (+158.71%)**, **Sales Performance Gauge ($1.27M actual vs. $489.10K target)**, carrier distributions, order map locations, and monthly timelines.
+<p align="center">
+  <img src="./Dashboard%20Previews/1-%20Sales%20%26%20Orders%20Page.png" alt="SYSCO Sales & Operations — Sales & Orders Overview" width="95%">
+  <img src="./Dashboard%20Previews/2-%20Sales%20%26%20Orders%20Page.png" alt="SYSCO Sales & Operations — Sales & Orders Details" width="95%">
+</p>
+
+#### 3. Categories & Products Deep Dive
+Catalog analytics highlighting category market share, SKU sales rankings, stock status (69 active / 8 discontinued), and reorder alerts.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Sysco-Dashboard/7076c7ea64287e7d25e3530fdba8f91961c4aeab/Dashboard%20Previews/Categories%20%26%20Products%20Page.png" alt="SYSCO Sales & Operations — Categories & Products" width="95%">
+</p>
+
+#### 4. Customers, Employees & Supplier Ecosystem
+Stakeholder management view assessing top enterprise accounts, sales rep quota attainment, and international supplier lead reliability.
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Sysco-Dashboard/7076c7ea64287e7d25e3530fdba8f91961c4aeab/Dashboard%20Previews/Customers%20%26%20Employees%20%26%20Suppliers.png" alt="SYSCO Sales & Operations — Customers, Employees & Suppliers" width="95%">
+</p>
+
+#### 5. Enterprise Star Schema Data Model
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Sysco-Dashboard/7076c7ea64287e7d25e3530fdba8f91961c4aeab/Dashboard%20Previews/Model.png" alt="SYSCO Sales & Operations Analytics — Power BI Data Model" width="95%">
+</p>
+
+## Analysis
+
+### 📌 Executive Overview
 
 The **SYSCO Sales & Operations Analytics Dashboard** is an enterprise-grade commercial intelligence system built in Power BI to monitor B2B foodservice wholesale operations. Serving as an executive decision-support and logistics monitoring platform, it synthesizes transactional line items, carrier transit timelines, catalog hierarchies, and corporate client accounts.
 
 The platform monitors **51,302 units shipped** across **2,154 line transactions** and **830 validated purchase orders**, establishing visibility over **$1,265,339.00 in gross sales revenue**, **$64,942.69 in freight logistics investments**, and an outstanding **95.54% on-time fulfillment efficiency**.
 
----
-
-## 📊 Commercial Financial Summary & Core KPIs
+### 📊 Commercial Financial Summary & Core KPIs
 
 | Metric | Portfolio Value | Description / Business Impact |
 | :--- | :---: | :--- |
@@ -40,9 +140,7 @@ The platform monitors **51,302 units shipped** across **2,154 line transactions*
 | **Active Product Catalog** | **77 SKUs (8 Categories)** | 69 active products in circulation; 8 discontinued; 18 active reorder alerts |
 | **Commercial Stakeholders** | **29 Suppliers & 9 Sales Reps** | Global vendor relationships coordinated through regional sales teams |
 
----
-
-## 📈 Product Category Contribution & Performance
+### 📈 Product Category Contribution & Performance
 
 The foodservice inventory comprises 8 distinct food and dry-good categories driving commercial turnover:
 
@@ -58,9 +156,7 @@ The foodservice inventory comprises 8 distinct food and dry-good categories driv
 | **Grains/Cereals** | 4,562 | 196 | $95,744.59 | **7.57%** | $488.49 |
 | **Total / Portfolio** | **51,302** | **2,154** | **$1,265,339.00** | **100.0%** | **$587.44** |
 
----
-
-## 🏆 Top SKUs & Commercial Demand Leaders
+### 🏆 Top SKUs & Commercial Demand Leaders
 
 The top 10 revenue-generating products account for over **38% of total gross sales**:
 
@@ -77,9 +173,7 @@ The top 10 revenue-generating products account for over **38% of total gross sal
 | **Carnarvon Tigers** | Seafood | 539 | $29,171.87 | **2.31%** | Premium frozen seafood leader |
 | **Rössle Sauerkraut** | Produce | 640 | $25,696.64 | **2.03%** | Traditional European condiment leader |
 
----
-
-## 🚚 Logistics, Fulfillment & Carrier Distribution
+### 🚚 Logistics, Fulfillment & Carrier Distribution
 
 Orders are routed through three primary shipping partners, demonstrating reliable transit metrics:
 
@@ -90,9 +184,7 @@ Orders are routed through three primary shipping partners, demonstrating reliabl
 | **Federal Shipping** | 249 Orders | $18,747.28 | **7.71 Days** | **30.00%** | Bulk logistics and long-haul transport specialist |
 | **Total / Weighted** | **830 Orders** | **$64,942.69** | **7.45 Days** | **100.0%** | **95.54% On-Time Fulfillment** |
 
----
-
-## 💡 In-Depth Financial Analysis & Key Insights
+### 💡 In-Depth Financial Analysis & Key Insights
 
 1. **Verified Year-over-Year (YoY) Run-Rate Pacing:**
    - On the **Sales & Orders Page**, the KPI card displays **+158.71%**, which is mathematically exact: Total Sales of **$1.27M** vs. an un-sliced **SPLY Total Sales Target of $489.10K** ($489,095.51).
@@ -108,13 +200,11 @@ Orders are routed through three primary shipping partners, demonstrating reliabl
    - The top 10 corporate accounts generate over 35% of commercial revenues, with top client **QUICK-Stop** contributing over $110K.
    - Sales reps **Margaret Peacock ($232.9K)** and **Janet Leverling ($202.8K)** lead regional execution, together delivering over 34% of portfolio sales.
 
----
-
-## 📐 Key DAX Measures & Formula Reference
+### 📐 Key DAX Measures & Formula Reference
 
 All business logic is centralized in the dedicated `DAX` table in the Power BI Semantic Model:
 
-### 1. Revenue & Time Intelligence
+#### 1. Revenue & Time Intelligence
 Calculates commercial sales volume, baseline comparisons, and multi-year growth rates:
 
 ```dax
@@ -142,7 +232,7 @@ TQTD = TOTALQTD([Total Sales], dim_date[Date])
 TMTD = TOTALMTD([Total Sales], dim_date[Date])
 ```
 
-### 2. Operational Volume & Supply Chain Metrics
+#### 2. Operational Volume & Supply Chain Metrics
 Measures transaction count, fulfillment turnaround, logistics costs, and warehouse counts:
 
 ```dax
@@ -173,7 +263,7 @@ CALCULATE(
 MAX Gauge = 2000000
 ```
 
-### 3. Dimensional Entity Counts
+#### 3. Dimensional Entity Counts
 ```dax
 // Total active corporate accounts
 # of Customers = COUNTROWS(dim_customer)
@@ -191,9 +281,7 @@ MAX Gauge = 2000000
 Count Categories = COUNTROWS(dim_category)
 ```
 
----
-
-## 🎯 Business Problem & Objectives
+### 🎯 Business Problem & Objectives
 
 1. 🥩 **Category & SKU Mix Optimization:** Identify high-volume staples vs. high-margin specialty items to optimize regional warehouse distribution.
 2. 📈 **YoY Pacing & Trajectory Monitoring:** Track true like-for-like quarterly run-rate growth against historical baselines.
@@ -201,96 +289,27 @@ Count Categories = COUNTROWS(dim_category)
 4. 🏢 **Corporate Account Concentration:** Detect order frequency shifts among premier institutional clients to preserve recurring contract revenue.
 5. 📦 **Inventory Reorder Automation:** Flag low-stock and discontinued items across warehouse facilities before customer order disruptions occur.
 
----
+## SQL
 
-## 🖼️ Dashboard Visual Tour & Storytelling
+The SQL side of this project is being added. `sql/README.md` tracks the five questions below as a checklist and `sql/queries.sql` will hold the queries. Nothing has been written there yet, so no query results are published for these questions.
 
-### 1. Landing & Navigation Hub
-Executive portal enabling rapid navigation across operational domains with integrated status highlights.
-<p align="center">
-  <img src="./Dashboard%20Previews/Landing%20Page.png" alt="SYSCO Sales & Operations — Landing Hub" width="95%">
-</p>
+The schema is the set of workbooks in `Data/`, one table per file. Load them into any SQL engine (DuckDB, SQLite, SQL Server, PostgreSQL) to run the queries.
 
-### 2. Sales & Orders Performance Page
-Executive dashboard featuring the **YoY % card (+158.71%)**, **Sales Performance Gauge ($1.27M actual vs. $489.10K target)**, carrier distributions, order map locations, and monthly timelines.
-<p align="center">
-  <img src="./Dashboard%20Previews/1-%20Sales%20%26%20Orders%20Page.png" alt="SYSCO Sales & Operations — Sales & Orders Overview" width="95%">
-  <img src="./Dashboard%20Previews/2-%20Sales%20%26%20Orders%20Page.png" alt="SYSCO Sales & Operations — Sales & Orders Details" width="95%">
-</p>
+1. For each category, rank products by total sales and return the top 3 per category (`ROW_NUMBER` over `fact_sales` and `dim_product`).
+2. Monthly sales with the change against the previous month (`LAG`) and a running year-to-date total (`SUM ... OVER`) using `dim_order.order_date` and `dim_date`.
+3. Fulfilment by carrier: on-time rate, average ship days (`CC Ship Days`) and freight as a share of sales for each `ship_via`.
+4. Data-quality check: `fact_sales` rows whose `product_key` or `order_key` has no match in the dimensions, and orders in `dim_order` with no sales lines.
+5. Customer concentration: each customer's share of total sales, with a running cumulative share to show how few accounts make up most of the revenue.
 
-### 3. Categories & Products Deep Dive
-Catalog analytics highlighting category market share, SKU sales rankings, stock status (69 active / 8 discontinued), and reorder alerts.
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Sysco-Dashboard/7076c7ea64287e7d25e3530fdba8f91961c4aeab/Dashboard%20Previews/Categories%20%26%20Products%20Page.png" alt="SYSCO Sales & Operations — Categories & Products" width="95%">
-</p>
+## Notes and limitations
 
-### 4. Customers, Employees & Supplier Ecosystem
-Stakeholder management view assessing top enterprise accounts, sales rep quota attainment, and international supplier lead reliability.
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Sysco-Dashboard/7076c7ea64287e7d25e3530fdba8f91961c4aeab/Dashboard%20Previews/Customers%20%26%20Employees%20%26%20Suppliers.png" alt="SYSCO Sales & Operations — Customers, Employees & Suppliers" width="95%">
-</p>
+- Every figure in this README is computed from the training dataset in `Data/`. Treat the numbers as an illustration of the analysis, not as a report on the real organisation.
+- The screenshots in `Dashboard Previews/` are static. Interactivity (slicers, drill-through, tooltips) needs the `.pbix` file opened in Power BI Desktop.
+- The SQL section is a plan, not a result. The five questions are listed so the queries can be reviewed as they are written.
+- Bands, tiers and segments used in the report are fields defined in the dataset, not external industry benchmarks.
 
-### 5. Enterprise Star Schema Data Model
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Kerelos-Nakhla/Sysco-Dashboard/7076c7ea64287e7d25e3530fdba8f91961c4aeab/Dashboard%20Previews/Model.png" alt="SYSCO Sales & Operations Analytics — Power BI Data Model" width="95%">
-</p>
-
----
-
-## 🏗️ Data Architecture & Star Schema
-
-The enterprise semantic model is engineered as an optimized **Star Schema**:
-
-- **Fact Table:**
-  - `fact_sales` — Grain: individual order line items. Contains `Order Key`, `Product Key`, `Unit Price`, `Quantity`, `Discount`, and calculated monetary column `CC Total Sales`.
-- **Dimension Tables:**
-  - `dim_order` — Order master table containing `Order Key`, `Customer Key`, `Employee Key`, `Order Date`, `Required Date`, `Ship Date`, `Freight`, `Ship Via`, and calculated `CC Ship Days`.
-  - `dim_product` — SKU catalog containing `Product Key`, `Product Name`, `Category Key`, `Supplier Key`, `Unit Price`, `Units In Stock`, and reorder thresholds.
-  - `dim_category` — Category hierarchy storing `Category Key`, `Category Name`, and descriptions.
-  - `dim_customer` — Commercial accounts with `Customer Key`, `Company Name`, address, city, region, postal code, and country.
-  - `dim_employee` — Regional commercial sales representatives with `Employee Key`, `Full Name`, title, and territory.
-  - `dim_supplier` — Global vendor network with `Supplier Key`, `Company Name`, contact, and country of origin.
-  - `dim_date` — Calendar dimension supporting continuous time intelligence (`Year`, `Quarter`, `Month`, `Day`).
-  - `DAX` — Dedicated calculation group table holding all centralized DAX measures.
-
-### 📐 Star Schema Architecture Diagram
-```
-                      +-------------------+
-                      |     dim_date      |
-                      +-------------------+
-                               | 1
-                               | 
-                               | *
-+------------------+ 1       * +-------------------+ *       1 +------------------+
-|   dim_customer   |-----------|    fact_sales     |-----------|   dim_product    |
-+------------------+           +-------------------+           +------------------+
-                               | *               | *                    | *
-                               |                 |                      | 1
-                               | 1               | 1           +------------------+
-                      +-------------------+      |             |   dim_category   |
-                      |     dim_order     |      |             +------------------+
-                      +-------------------+      |                      | *
-                               | *               |                      | 1
-                               | 1               |             +------------------+
-                      +-------------------+      +-------------|   dim_supplier   |
-                      |   dim_employee    |                    +------------------+
-                      +-------------------+
-```
-
----
-
-## 🛠️ Tools & Technologies
-
-- 📊 **Power BI Desktop:** Executive KPI cards, gauge benchmarks, geographic maps, and cross-report drill-throughs.
-- 📐 **DAX (Data Analysis Expressions):** Time Intelligence (`SAMEPERIODLASTYEAR`, `TOTALYTD`), distinct counts, and ratio metrics.
-- 🗄️ **Power BI Project (PBIP) & TMDL:** Modern source-control versioning for Tabular Model Definitions.
-- ⚡ **Power Query (M):** Multi-source Excel ETL pipelines, key harmonization, and shipping date derivations.
-- 🏗️ **Dimensional Data Modeling:** 1-to-many single-direction star schema architecture.
-
----
-
-## 📜 License & Author
+### 📜 License & Author
 
 - **Author:** Kerelos Nakhla ([GitHub](https://github.com/Kerelos-Nakhla))
-- **Portfolio:** [Kerelos Nakhla Portfolio](https://github.com/Kerelos-Nakhla/Portofolio)
+- **Portfolio:** [Kerelos Nakhla Portfolio](https://github.com/Kerelos-Nakhla/Portfolio)
 - **License:** MIT License
